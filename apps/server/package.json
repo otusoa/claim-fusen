@@ -7,6 +7,7 @@
     "start": "node --env-file=../../.env .output/server/index.mjs",
     "typecheck": "pnpm --filter @kari-fusen/schemas build && tsc --noEmit",
     "test": "pnpm --filter @kari-fusen/schemas build && vitest run",
+    "test:integration": "pnpm --filter @kari-fusen/schemas build && vitest run --config vitest.integration.config.ts",
     "db:generate": "pnpm --filter @kari-fusen/schemas build && drizzle-kit generate",
     "db:check": "pnpm --filter @kari-fusen/schemas build && drizzle-kit check",
     "db:migrate": "pnpm --filter @kari-fusen/schemas build && drizzle-kit migrate"

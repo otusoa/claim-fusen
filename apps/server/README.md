@@ -231,12 +231,23 @@ pnpm run start:server
 
 ### PostgreSQL統合テスト
 
-`test/updates.integration.test.ts` は `TEST_DATABASE_URL` が未設定ならスキップします。通常の `DATABASE_URL` へフォールバックしません。
-テスト専用DBを別に作成し、既存migrationを適用してから実行してください。テストは自分で生成したUUIDのデータだけを後片付けし、テーブル全体の削除・再作成やmigrationの自動適用はしません。
+Vitestは導入済みです。`test/updates.integration.test.ts` はService・Drizzle・実PostgreSQLを接続して8件を確認します。
+起動済みの開発用PostgreSQL内に、独立した `claim_fusen_test` DBを用意して使います。DBは再実行用に残します。
+
+初回のみ、専用DBを作成します。既に存在する場合は作成を省略してください。
+
+```powershell
+docker compose up -d db
+docker compose exec -T db sh -c 'createdb -U "$POSTGRES_USER" claim_fusen_test'
+```
+
+接続先のユーザー名・パスワード・ポートは、開発用PostgreSQLの設定に合わせてください。DB名は `claim_fusen_test` を指定します。
+既存migrationを適用し、専用コマンドで実行します。
 
 ```powershell
 $env:TEST_DATABASE_URL = 'postgresql://postgres:postgres@localhost:5432/claim_fusen_test'
 # 専用DBへの初回migrationのみ、一時的に接続先を指定する
+if ([string]::IsNullOrWhiteSpace($env:TEST_DATABASE_URL)) { throw 'TEST_DATABASE_URL is required' }
 $previousDatabaseUrl = $env:DATABASE_URL
 try {
   $env:DATABASE_URL = $env:TEST_DATABASE_URL
@@ -244,11 +255,19 @@ try {
 } finally {
   $env:DATABASE_URL = $previousDatabaseUrl
 }
-pnpm run test:server
+pnpm run test:server:integration
 ```
 
-接続先の変更はPowerShellの環境変数で行います。Vitestは `.env` の `TEST_DATABASE_URL` を自動では読み込みません。
+以降は同じPowerShellで `pnpm run test:server:integration` を実行できます。
+この専用コマンドは統合テストだけを実行し、`TEST_DATABASE_URL` 未設定・空白のみの場合はエラーで終了します。
+通常の `pnpm run test:server` は全テストを対象とし、専用接続先が未設定なら統合テスト8件をスキップします。
+どちらも通常の `DATABASE_URL` へフォールバックしません。Vitestは `.env` の `TEST_DATABASE_URL` を自動では読み込みません。
+
+テストは自分で生成したUUIDのデータだけを後片付けし、テーブル全体の削除・再作成やmigrationの自動適用はしません。
 実DBでは、部分更新時の既存値・createdAt維持とupdatedAt更新、Source変更、関係の重複時ロールバック、別Claimの関係の保護、繰り返し解除、個別詳細、引用と要約の並行消去を検証します。
+
+2026-11-18に専用DBで8件すべての成功と再実行成功を確認し、全5テーブルにテストデータが残っていないことを確認しました。
+BrunoからのHTTP実送信は、この統合テストの確認範囲には含みません。
 
 ### Brunoでの確認
 

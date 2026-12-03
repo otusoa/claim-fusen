@@ -27,3 +27,6 @@ pnpm typecheck
 pnpm run test:server
 pnpm run build:server
 ```
+
+実PostgreSQLを使う統合テストは `pnpm run test:server:integration` で実行します。
+専用DBと `TEST_DATABASE_URL` の準備は [Server README](apps/server/README.md#postgresql統合テスト) を参照してください。

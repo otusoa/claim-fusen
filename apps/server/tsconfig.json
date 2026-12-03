@@ -9,6 +9,6 @@
       "node"
     ]
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "nitro.config.ts", "vitest.config.ts", "drizzle.config.ts"],
+  "include": ["src/**/*.ts", "test/**/*.ts", "nitro.config.ts", "vitest*.config.ts", "drizzle.config.ts"],
   "exclude": ["node_modules", ".output"]
 }
